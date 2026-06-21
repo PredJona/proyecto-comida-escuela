@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>Proy1_Eq__Prob_02_05</RootNamespace>
+    <AssemblyName>Proy1_Eq__Prob_02_05</AssemblyName>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
+    <PackageReference Include="ReaLTaiizor" Version="3.8.1.8" />
+    <PackageReference Include="MaterialSkin.2" Version="2.3.1" />
+    <PackageReference Include="MetroModernUI" Version="1.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Forms\FrmPrincipal.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Forms\FrmPrincipal.Designer.cs"><DependentUpon>FrmPrincipal.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Forms\FrmPrincipal.resx"><DependentUpon>FrmPrincipal.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Views\UcDashboard.cs"><SubType>UserControl</SubType></Compile>
+    <Compile Update="Views\UcEstudiantes.cs" />
+    <Compile Update="Views\UcRestaurante.cs"><SubType>UserControl</SubType></Compile>
+    <Compile Update="Views\UcReportes.cs" />
+    <Compile Update="Views\UcAcercaDe.cs"><SubType>UserControl</SubType></Compile>
+    <Compile Update="Views\UcDashboard.Designer.cs"><DependentUpon>UcDashboard.cs</DependentUpon></Compile>
+    <Compile Update="Views\UcEstudiantes.Designer.cs"><DependentUpon>UcEstudiantes.cs</DependentUpon></Compile>
+    <Compile Update="Views\UcRestaurante.Designer.cs"><DependentUpon>UcRestaurante.cs</DependentUpon></Compile>
+    <Compile Update="Views\UcReportes.Designer.cs"><DependentUpon>UcReportes.cs</DependentUpon></Compile>
+    <Compile Update="Views\UcAcercaDe.Designer.cs"><DependentUpon>UcAcercaDe.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Views\UcDashboard.resx"><DependentUpon>UcDashboard.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="Views\UcEstudiantes.resx"><DependentUpon>UcEstudiantes.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="Views\UcRestaurante.resx"><DependentUpon>UcRestaurante.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="Views\UcReportes.resx"><DependentUpon>UcReportes.cs</DependentUpon></EmbeddedResource>
+    <EmbeddedResource Update="Views\UcAcercaDe.resx"><DependentUpon>UcAcercaDe.cs</DependentUpon></EmbeddedResource>
+  </ItemGroup>
+</Project>
