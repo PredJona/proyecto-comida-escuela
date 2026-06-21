@@ -8,6 +8,7 @@ namespace Proy1_Eq__Prob_02_05.Views
     public partial class UcRestaurante : UserControl
     {
         private readonly ValidacionService validacionService = new ValidacionService();
+        private readonly RestauranteService restauranteService = new RestauranteService();
 
         public UcRestaurante()
         {
@@ -85,7 +86,11 @@ namespace Proy1_Eq__Prob_02_05.Views
                 Mensajes.Error("Complete el restaurante, número de factura y nombre del cliente.");
                 return;
             }
-            if (dgvPedido.Rows.Count == 0) { Mensajes.Error("Agregue al menos un producto al pedido."); return; }
+            if (dgvPedido.Rows.Count == 0) 
+            {
+                Mensajes.Error("Agregue al menos un producto al pedido."); 
+                return; 
+            }
             Mensajes.FuncionalidadPendiente();
         }
 
