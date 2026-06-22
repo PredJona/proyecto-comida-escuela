@@ -2,6 +2,9 @@ using System;
 using System.Windows.Forms;
 using Proy1_Eq__Prob_02_05.Services;
 using Proy1_Eq__Prob_02_05.Utils;
+using Proy1_Eq__Prob_02_05.Models;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Proy1_Eq__Prob_02_05.Views
 {
@@ -36,7 +39,22 @@ namespace Proy1_Eq__Prob_02_05.Views
             btnQuitarProducto.SetBounds(System.Math.Max(18, panelCentro.ClientSize.Width - 198), alto - 46, 180, 38);
             btnQuitarProducto.BringToFront();
         }
+private List<ItemPedido> ObtenerItemsPedido()
+{
+    var items = new List<ItemPedido>();
 
+    foreach (DataGridViewRow fila in dgvPedido.Rows)
+    {
+        string nombre = fila.Cells[0].Value.ToString();
+        decimal precio = decimal.Parse(fila.Cells[1].Value.ToString().Replace("$", ""));
+        int cantidad = int.Parse(fila.Cells[2].Value.ToString());
+
+        var producto = new ProductoMenu(0, nombre, precio);
+        items.Add(new ItemPedido(producto, cantidad));
+    }
+
+    return items;
+}
         private void CargarMenu()
         {
             object[,] productos = {
@@ -79,23 +97,94 @@ namespace Proy1_Eq__Prob_02_05.Views
 
         private void btnGenerarFactura_Click(object sender, EventArgs e)
         {
-            if (!validacionService.ValidarTextoObligatorio(txtRestaurante.Text) ||
-                !validacionService.ValidarTextoObligatorio(txtNumeroFactura.Text) ||
-                !validacionService.ValidarTextoObligatorio(txtCliente.Text))
-            {
-                Mensajes.Error("Complete el restaurante, número de factura y nombre del cliente.");
-                return;
-            }
-            if (dgvPedido.Rows.Count == 0) 
-            {
-                Mensajes.Error("Agregue al menos un producto al pedido."); 
-                return; 
-            }
-            Mensajes.FuncionalidadPendiente();
+             if (!validacionService.ValidarTextoObligatorio(txtRestaurante.Text) ||
+        !validacionService.ValidarTextoObligatorio(txtNumeroFactura.Text) ||
+        !validacionService.ValidarTextoObligatorio(txtCliente.Text))
+    {
+        Mensajes.Error("Complete el restaurante, número de factura y nombre del cliente.");
+        return;
+    }
+
+    if (dgvPedido.Rows.Count == 0)
+    {
+        Mensajes.Error("Agregue al menos un producto al pedido.");
+        return;
+    }
+
+    // Crear cliente
+    var cliente = new Cliente(
+        txtCliente.Text.Trim(),
+        cboGenero.SelectedItem.ToString(),
+        (int)nudEdad.Value
+    );
+
+    // Crear factura
+    var factura = new Factura
+    {
+        CodigoFactura = txtNumeroFactura.Text.Trim(),
+        Cliente = cliente,
+        DiaVenta = (DayOfWeek)cboDiaVenta.SelectedIndex,
+        Items = ObtenerItemsPedido()
+    };
+
+    // Cálculos
+    factura.Subtotal = restauranteService.CalcularSubtotal(factura.Items);
+    factura.Promocion = restauranteService.CalcularPromocion(factura.Subtotal, factura.DiaVenta);
+    factura.Descuento = restauranteService.CalcularDescuentoPensionado(factura.Subtotal, cliente, factura.DiaVenta);
+    factura.TotalPagar = restauranteService.CalcularTotalPagar(factura.Subtotal, factura.Promocion, factura.Descuento);
+
+    factura.PagoRecibido = nudPagoRecibido.Value;
+    factura.Cambio = restauranteService.CalcularCambio(factura.TotalPagar, factura.PagoRecibido);
+
+    // Mostrar en pantalla
+    lblSubtotalValor.Text = factura.Subtotal.ToString("C2");
+    lblPromocionValor.Text = factura.Promocion.ToString("C2");
+    lblDescuentoValor.Text = factura.Descuento.ToString("C2");
+    lblItbmsValor.Text = (factura.TotalPagar - (factura.Subtotal - factura.Promocion - factura.Descuento)).ToString("C2");
+    lblTotalValor.Text = factura.TotalPagar.ToString("C2");
+    lblPagoValor.Text = factura.PagoRecibido.ToString("C2");
+    lblCambioValor.Text = factura.Cambio.ToString("C2");
+
+    // Guardar factura en memoria
+    RepositorioDatos.Facturas.Add(factura);
+
+    Mensajes.Informacion("Factura generada correctamente.");
         }
 
-        private void btnRegistrarVenta_Click(object sender, EventArgs e) { Mensajes.FuncionalidadPendiente(); }
-        private void btnVerResumen_Click(object sender, EventArgs e) { Mensajes.FuncionalidadPendiente(); }
+        private void btnRegistrarVenta_Click(object sender, EventArgs e) {
+    if (RepositorioDatos.Facturas.Count == 0)
+    {
+        Mensajes.Error("No hay facturas generadas para registrar.");
+        return;
+    }
+
+    var dia = (DayOfWeek)cboDiaVenta.SelectedIndex;
+
+    // Buscar si ya existe venta del día
+    var ventaDia = RepositorioDatos.Ventas.Find(v => v.Dia == dia);
+
+    if (ventaDia == null)
+    {
+        ventaDia = new VentaDia { Dia = dia };
+        RepositorioDatos.Ventas.Add(ventaDia);
+    }
+
+    // Agregar facturas del día
+    foreach (var factura in RepositorioDatos.Facturas)
+    {
+        if (factura.DiaVenta == dia && !ventaDia.Facturas.Contains(factura))
+            ventaDia.Facturas.Add(factura);
+    }
+
+    // Recalcular total del día
+    ventaDia.TotalDia = ventaDia.Facturas.Sum(f => f.TotalPagar);
+
+    Mensajes.Informacion("Venta registrada correctamente.");
+}
+        private void btnVerResumen_Click(object sender, EventArgs e)
+{
+    Mensajes.Informacion("Abra el módulo de reportes para ver el resumen completo.");
+}
 
         private void btnNuevoCliente_Click(object sender, EventArgs e)
         {
@@ -112,6 +201,7 @@ namespace Proy1_Eq__Prob_02_05.Views
             lblCambioValor.Text = "$0.00";
             txtCliente.Focus();
         }
-
+        
+        
     }
 }

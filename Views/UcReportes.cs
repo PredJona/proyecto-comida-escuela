@@ -9,7 +9,7 @@ namespace Proy1_Eq__Prob_02_05.Views
     public partial class UcReportes : UserControl
     {
         private readonly EstudianteService estudianteService = new EstudianteService();
-
+        private readonly ReporteService reporteService = new ReporteService();
         public UcReportes()
         {
             InitializeComponent();
@@ -20,7 +20,12 @@ namespace Proy1_Eq__Prob_02_05.Views
             AjustarLayout();
             this.Resize += delegate { AjustarLayout(); };
             this.tabReportes.Resize += delegate { AjustarLayout(); };
-            this.tabReportes.SelectedIndexChanged += delegate { AjustarLayout(); CargarReporteEstudiantes(); };
+            this.tabReportes.SelectedIndexChanged += delegate 
+{
+    AjustarLayout();
+    CargarReporteEstudiantes();
+    CargarReporteRestaurante();
+};
         }
 
         private void CargarReporteEstudiantes()
@@ -75,5 +80,38 @@ namespace Proy1_Eq__Prob_02_05.Views
 
         private void btnExportar_Click(object sender, EventArgs e) { Mensajes.FuncionalidadPendiente(); }
         private void btnImprimir_Click(object sender, EventArgs e) { Mensajes.FuncionalidadPendiente(); }
+        private void CargarReporteRestaurante()
+{
+    dgvFacturas.Rows.Clear();
+    dgvVentasDia.Rows.Clear();
+
+    // Facturas
+    foreach (var f in reporteService.ObtenerFacturas())
+    {
+        dgvFacturas.Rows.Add(
+            f.Dia,
+            f.Numero,
+            f.Cliente,
+            f.Subtotal.ToString("0.00"),
+            f.Descuento.ToString("0.00"),
+            f.Total.ToString("0.00")
+        );
+    }
+
+    // Ventas por día
+    foreach (var v in reporteService.ObtenerVentasPorDia())
+    {
+        dgvVentasDia.Rows.Add(
+            v.Dia,
+            v.Clientes,
+            v.Total.ToString("0.00")
+        );
+    }
+
+    // Cards del resumen
+    lblTotalPeriodo.Text = "$" + reporteService.ObtenerTotalPeriodo().ToString("0.00");
+    lblClientesAtendidos.Text = reporteService.ObtenerClientesAtendidos().ToString();
+    lblDescuentosAplicados.Text = "$" + reporteService.ObtenerDescuentosAplicados().ToString("0.00");
+}
     }
 }

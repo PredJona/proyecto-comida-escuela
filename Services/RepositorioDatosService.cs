@@ -14,5 +14,7 @@ namespace Proy1_Eq__Prob_02_05.Services
     public static class RepositorioDatos
     {
         public static List<Estudiante> Estudiantes { get; } = new List<Estudiante>();
+        public static List<Factura> Facturas { get; } = new List<Factura>();
+        public static List<VentaDia> Ventas { get; } = new List<VentaDia>();
     }
 }
